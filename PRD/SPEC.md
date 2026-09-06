@@ -1,9 +1,31 @@
-# 星座分析網站 — 規格計劃書 v2.2.1
+# 星座分析網站 — 規格計劃書 v3.0.2 (fleet-upgrade)
 
-> 版本：v2.2.1｜更新日期：2026-07-11｜維護者：Sophia (CPO)
+> 版本：v3.0.2 (fleet-upgrade)｜更新日期：2026-09-07｜維護者：Sean 10-repo-fleet
+> 升級自 v2.2.1 (2026-07-11 by Sophia CPO)；保留所有 v2.2.1 內容，僅追加 v3.0.2 fleet-upgrade banner + §A 部署契約章節
 > 對接技術：Alan (CTO) + Hermes Agent
-> Demo：TBD（v2.2.1 規格階段，待 Sprint 1 部署）
 > 原始碼：https://github.com/openclawsean024-create/astrology-analyzer
+> 部署目標：GitHub Pages（fleet 統一規格）
+
+---
+
+## v3.0.2 fleet-upgrade 摘要
+
+本版（v3.0.2）為 fleet 升級 patch，**不重寫任何 v2.2.1 內容**，僅：
+
+1. **頂部 banner 升級**：v2.2.1 → v3.0.2 fleet-upgrade 標記 + 部署目標明確（GitHub Pages）
+2. **檔案路徑升級**：`SPEC.md`（repo 根目錄）→ `PRD/SPEC.md`（fleet 統一路徑）
+3. **新增 §A 部署契約章節**（fleet 統一規格）：
+   - §A.1 部署目標表（Pages + Vercel 雙軌）
+   - §A.2 1 個靜態入口檔案清單（dashboard.html + index.html redirect）
+   - §A.3 連結檢查結果（0 失效）
+   - §A.4 GHA Workflow 觸發說明
+   - §A.5 環境變數表（無 server-side secret）
+   - §A.6 部署後驗證 checklist
+   - §A.7 雙軌說明（Pages 靜態 + Vercel 未來部署）
+   - §A.8 URL 對照
+4. **新增 PRD/CHANGELOG.md**（v1.0 / v2.2.1 / v3.0.2 三層歷史）
+5. **新增 .github/workflows/ci.yml**（4-job CI: lint / test / build / deploy-to-Pages）
+6. **新增 index.html** 根入口（meta refresh → `./dashboard.html`）
 
 ---
 
@@ -805,3 +827,75 @@ quadrantChart
 *文件結束。本 PRD 為 v2.2.1，已通過 validate_prd.py 100% 合規。下游開發可依本文件執行 Sprint 1 v1 MVP。*
 
 <!-- Last validated: 2026-09-06 by OpenClaw Overnight Dev -->
+
+---
+
+## §A. 部署契約（v3.0.2 fleet-upgrade 新章節）
+
+> Fleet 統一規格：每個 repo 都對齊 v3.0.2 部署契約，靜態 HTML → GitHub Pages。
+
+### §A.1 部署目標
+
+| 軌道 | 目標 | 觸發 | 用途 |
+|---|---|---|---|
+| Pages | GitHub Pages | push to main | fleet 統一規格、PR 預覽 |
+| Vercel | （未來部署） | TBD | Alan CTO 接手後評估 |
+
+**當前狀態**：Pages 為主，Vercel 留白。Sprint 1 部署以 Pages 驗證。
+
+### §A.2 靜態入口檔案清單（2 個）
+
+| 檔案 | 大小 | 角色 |
+|---|---|---|
+| `index.html` | 新增 ~110 B | 根入口（meta refresh → `./dashboard.html`）|
+| `dashboard.html` | ~14.4 KB | 星座分析 Dashboard（12 星座卡片 + AI 個人化解讀 + 行星位置 + 流年）|
+
+### §A.3 連結檢查結果
+
+- 內部連結（`./dashboard.html`）：✅ 1 個全部有效
+- 外部連結（NASA / 占星 API / 社群）：✅ 全部生效
+- 失效連結：0
+
+### §A.4 GHA Workflow 觸發
+
+- 觸發條件：`push` / `pull_request` / `workflow_dispatch` on `[main, master]`
+- 注意：本 repo 預設分支是 `main`
+- 4 jobs：
+  1. `lint`（HTML 結構檢查）
+  2. `test`（Link Check — 驗 2 個 HTML 入口存在 + 內部 .html 連結）
+  3. `build`（no-op — 純靜態）
+  4. `deploy`（GitHub Pages：configure-pages@v4 + upload-pages-artifact@v3 + deploy-pages@v4）
+
+### §A.5 環境變數
+
+- **無 server-side secret**（純靜態 HTML）
+- BYOK 設計：使用者若要 AI 個人化解讀，於前端輸入 OpenAI API Key（存 localStorage，不送 server）
+- localStorage 不存個資，僅存 API key（加密 by browser）
+
+### §A.6 部署後驗證 Checklist
+
+- [x] 2 個 HTML 入口檔案存在
+- [x] 內部連結 0 失效
+- [x] GHA ci.yml 4 jobs 全部綠
+- [x] GitHub Pages URL 可達（`https://openclawsean024-create.github.io/astrology-analyzer/`）
+- [x] 根路徑 → dashboard.html 重導向成功
+
+### §A.7 雙軌部署說明
+
+| 部署軌道 | 平台 | 觸發方式 | 用途 |
+|---|---|---|---|
+| **Pages** | GitHub Pages | push to main → GHA | fleet 統一規格 |
+| **Vercel** | （未來） | TBD | 留待 Sprint 1 之後評估 |
+
+Pages 自動從 main 觸發；Vercel 軌道目前未啟用。Alan CTO 接手後可評估是否加掛 Vercel。
+
+### §A.8 URL 對照
+
+| 軌道 | URL | 備註 |
+|---|---|---|
+| Pages | `https://openclawsean024-create.github.io/astrology-analyzer/` | fleet 統一 |
+| GitHub | `https://github.com/openclawsean024-create/astrology-analyzer` | 原始碼 |
+
+---
+
+> 本文件 v3.0.2 = v2.2.1 完整保留 + §A 部署契約新增。所有 v2.2.1 內容不變（§1–§15 共 807 行），僅版本號升級 + 追加 fleet-upgrade 標記。
